@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#221352" />
+  <title>ROOFTOP EXPRESS: 2027</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <main id="app">
+    <canvas id="game-canvas" aria-label="ROOFTOP EXPRESS 2027 3D Action World"></canvas>
+    <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+    <!-- Spider-Verse Comic Top HUD (Zero Clipping at 390x844 & 360x640!) -->
+    <header id="top-hud">
+      <div class="hud-left">
+        <div class="spark-bar" id="spark-bar" aria-label="Spark Energy">
+          <span class="seg on"></span>
+          <span class="seg on"></span>
+          <span class="seg on"></span>
+          <span class="seg on"></span>
+          <span class="seg on"></span>
+          <span class="seg on"></span>
+        </div>
+        <div class="score-row">
+          <span id="score-val" class="comic-score">0</span>
+          <span class="ring-chip"><i class="ring-dot"></i><b id="ring-val">0</b></span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="clock-rank">
+          <div id="clock-val" class="comic-clock">11:59:20</div>
+          <div id="rank-badge" class="rank-star"><span>C</span></div>
+        </div>
+        <button id="mute-btn" class="comic-icon-btn" type="button" aria-label="Toggle Sound" aria-pressed="false">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="icon-sound-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" hidden>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Safe-Margined DJ NOVA 98.6 FM Live Radio Commentary Banner -->
+    <section id="dj-banner" class="dj-banner" aria-live="polite">
+      <div class="dj-tag">DJ NOVA · 98.6 FM</div>
+      <div id="dj-line" class="dj-line">SPARK FUSE IS OUT! HIT THE ROOFTOPS BEFORE MIDNIGHT!</div>
+    </section>
+
+    <!-- Punchy Spider-Verse Comic Trick / Smash Callout Pop -->
+    <div id="trick-pop" class="trick-pop" aria-hidden="true">
+      <div id="trick-main" class="trick-main">360° FLIP!</div>
+      <div id="trick-sub" class="trick-sub">+300 · X3</div>
+    </div>
+
+    <!-- Instant Live-3D Start Overlay (Shows Live Rooftop + Mika + 2026 Tower Behind!) -->
+    <section id="title-overlay" class="title-overlay">
+      <div class="title-card">
+        <div class="title-kicker">ALDER CITY · 11:59 PM</div>
+        <h1 class="title-logo">ROOFTOP<br /><span>EXPRESS 2027</span></h1>
+        <p class="title-hint">SWIPE LANES · TAP TO VAULT, HOOK &amp; SMASH TO MIDNIGHT!</p>
+        <button id="start-btn" class="comic-cta" type="button">TAP TO RUN!</button>
+      </div>
+    </section>
+
+    <!-- Responsive Mobile Portrait Controls (Hidden on Title & Finale) -->
+    <nav id="controls-bar" class="controls-bar" hidden>
+      <div class="steer-pad">
+        <button id="btn-left" class="pad-btn" type="button" aria-label="Move Left">◀</button>
+        <button id="btn-slide" class="pad-btn slide-btn" type="button" aria-label="Slide">SLIDE</button>
+        <button id="btn-right" class="pad-btn" type="button" aria-label="Move Right">▶</button>
+      </div>
+
+      <button id="btn-action" class="starburst-btn" type="button" aria-label="Jump, Grapple or Smash">
+        <span id="btn-action-label">VAULT!</span>
+      </button>
+    </nav>
+
+    <!-- Comic Finale / Wipeout Scorecard (Lower Half, Leaving Mika + Blazing 2027 Fireworks Clear Above!) -->
+    <section id="result-panel" class="result-panel" hidden>
+      <div class="result-card">
+        <div class="result-head">
+          <div id="res-rank" class="rank-star big"><span>S+</span></div>
+          <div class="res-titles">
+            <div id="res-kicker" class="res-kicker">MIDNIGHT · 00:00:00</div>
+            <h2 id="res-title" class="res-title">HAPPY NEW YEAR 2027!</h2>
+          </div>
+        </div>
+
+        <div class="res-stats">
+          <div class="r-stat">
+            <span>SCORE</span>
+            <strong id="res-score">12,450</strong>
+          </div>
+          <div class="r-stat">
+            <span>MAX COMBO</span>
+            <strong id="res-combo">X8</strong>
+          </div>
+          <div class="r-stat">
+            <span>SMASHED</span>
+            <strong id="res-drones">9</strong>
+          </div>
+          <div class="r-stat">
+            <span>BEST</span>
+            <strong id="res-best">12,450</strong>
+          </div>
+        </div>
+
+        <button id="replay-btn" class="comic-cta lime" type="button">RUN AGAIN!</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
