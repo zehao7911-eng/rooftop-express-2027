@@ -1,0 +1,634 @@
+:root {
+  --ink: #120b1f;
+  --lime: #b8ff2c;
+  --cyan: #3cf2ff;
+  --coral: #ff4858;
+  --gold: #ffe038;
+  --pink: #ff4ea3;
+  --cream: #fff9ec;
+  --comic: Impact, "Arial Black", "Helvetica Neue", sans-serif;
+  --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #221352;
+  color: var(--cream);
+  font-family: var(--ui);
+  touch-action: none;
+}
+
+#app {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+#game-canvas,
+#fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#fx-canvas {
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Spider-Verse Comic Top HUD */
+#top-hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 15;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 0;
+  pointer-events: none;
+}
+
+.hud-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Angled Segmented Spark-Energy Meter (Inspired by Comic Action Gauges) */
+.spark-bar {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 6px;
+  background: var(--ink);
+  border: 2.5px solid var(--cream);
+  border-radius: 7px;
+  transform: skewX(-12deg);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.spark-bar .seg {
+  width: 17px;
+  height: 11px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.16);
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.spark-bar .seg.on {
+  background: var(--lime);
+  box-shadow: 0 0 6px rgba(184, 255, 44, 0.65);
+}
+
+.spark-bar .seg.low {
+  background: var(--coral);
+}
+
+.score-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 2px;
+}
+
+.comic-score {
+  font-family: var(--comic);
+  font-style: italic;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--lime);
+  letter-spacing: 0.03em;
+  text-shadow:
+    -2px -2px 0 var(--ink),
+     2px -2px 0 var(--ink),
+    -2px  2px 0 var(--ink),
+     3px  3px 0 var(--ink);
+  transition: transform 0.14s ease;
+}
+
+.comic-score.bump {
+  transform: scale(1.16) rotate(-2deg);
+}
+
+.ring-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(18, 11, 31, 0.82);
+  border: 2px solid var(--gold);
+  border-radius: 999px;
+  padding: 2px 8px 2px 6px;
+  font-family: var(--comic);
+  font-size: 13px;
+  color: var(--gold);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.ring-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 3px solid var(--gold);
+  display: inline-block;
+}
+
+.hud-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.clock-rank {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.comic-clock {
+  font-family: var(--comic);
+  font-style: italic;
+  font-size: 19px;
+  letter-spacing: 0.04em;
+  color: var(--gold);
+  background: rgba(18, 11, 31, 0.82);
+  border: 2.5px solid var(--ink);
+  border-radius: 8px;
+  padding: 4px 8px;
+  box-shadow: 3px 3px 0 var(--ink);
+  text-shadow: 2px 2px 0 var(--ink);
+  white-space: nowrap;
+}
+
+/* Spiked Comic Style-Rank Starburst Badge */
+.rank-star {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  background: var(--gold);
+  color: var(--ink);
+  font-family: var(--comic);
+  font-style: italic;
+  font-size: 20px;
+  clip-path: polygon(
+    50% 0%, 63% 18%, 85% 9%, 80% 32%, 100% 42%,
+    83% 58%, 92% 81%, 68% 78%, 58% 100%, 42% 82%,
+    19% 92%, 22% 68%, 0% 58%, 17% 42%, 8% 19%, 32% 22%
+  );
+  filter: drop-shadow(0 0 0 var(--ink)) drop-shadow(2px 2px 0 var(--ink)) drop-shadow(-1.5px -1.5px 0 var(--ink));
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
+}
+
+.rank-star.rank-s {
+  background: var(--lime);
+}
+
+.rank-star.rank-sss {
+  background: var(--pink);
+  color: var(--cream);
+}
+
+.rank-star.pop {
+  transform: scale(1.26) rotate(-8deg);
+}
+
+.rank-star.big {
+  width: 58px;
+  height: 58px;
+  font-size: 26px;
+  flex-shrink: 0;
+}
+
+.comic-icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 2.5px solid var(--cream);
+  background: rgba(24, 15, 46, 0.88);
+  color: var(--cream);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.12s ease;
+}
+
+.comic-icon-btn:active {
+  transform: translate(1px, 1px) scale(0.94);
+}
+
+/* Safe-Margined DJ NOVA Radio Commentary Banner (NEVER Clips Left/Right on Mobile!) */
+.dj-banner {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 74px);
+  left: 50%;
+  transform: translate(-50%, -8px) scale(0.96);
+  width: min(356px, calc(100vw - 26px));
+  z-index: 14;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.24s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dj-banner.show {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.dj-tag {
+  font-family: var(--comic);
+  font-style: italic;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--cyan);
+  background: var(--ink);
+  padding: 2px 10px;
+  border-radius: 4px;
+  border: 1.5px solid var(--cyan);
+  transform: skewX(-10deg);
+}
+
+.dj-line {
+  font-family: var(--comic);
+  font-style: italic;
+  font-size: 14.5px;
+  line-height: 1.22;
+  letter-spacing: 0.03em;
+  color: var(--cream);
+  text-transform: uppercase;
+  word-wrap: break-word;
+  background: rgba(18, 11, 34, 0.84);
+  border: 2px solid rgba(255, 249, 236, 0.25);
+  border-radius: 7px;
+  padding: 4px 10px;
+  box-shadow: 3px 3px 0 var(--ink);
+  text-shadow: 2px 2px 0 var(--ink);
+}
+
+/* Punchy Spider-Verse Comic Trick / Smash Callout */
+.trick-pop {
+  position: absolute;
+  top: 29%;
+  left: 50%;
+  transform: translate(-50%, 0) scale(0.5) rotate(-6deg);
+  z-index: 16;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.trick-pop.show {
+  opacity: 1;
+  transform: translate(-50%, -6px) scale(1) rotate(-4deg);
+}
+
+.trick-main {
+  font-family: var(--comic);
+  font-style: italic;
+  font-size: 30px;
+  line-height: 1;
+  color: var(--lime);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  text-shadow:
+    -3px -3px 0 var(--ink),
+     3px -3px 0 var(--ink),
+    -3px  3px 0 var(--ink),
+     4px  4px 0 var(--ink);
+}
+
+.trick-pop.smash .trick-main {
+  color: var(--gold);
+  font-size: 34px;
+}
+
+.trick-pop.hook .trick-main {
+  color: var(--cyan);
+}
+
+.trick-sub {
+  font-family: var(--comic);
+  font-style: italic;
+  font-size: 14px;
+  color: var(--cream);
+  letter-spacing: 0.06em;
+  text-shadow: -2px -2px 0 var(--ink), 2px 2px 0 var(--ink);
+}
+
+/* Instant Live-3D Title Overlay (Lower Third — Keeps Mika + 2026 Tower Fully Visible!) */
+.title-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 22;
+  display: flex;
+  justify-content: center;
+  padding: 0 14px calc(env(safe-area-inset-bottom, 0px) + 18px);
+  pointer-events: none;
+}
+
+.title-card {
+  width: 100%;
+  max-width: 364px;
+  background: rgba(20, 11, 42, 0.90);
+  border: 3px solid var(--cream);
+  border-radius: 16px;
+  padding: 12px 14px 12px;
+  text-align: center;
+  box-shadow: 6px 6px 0 var(--ink), 0 16px 36px rgba(10, 4, 24, 0.55);
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.title-kicker {
+  font-family: var(--comic);
+  font-style: italic;
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  color: var(--cyan);
+}
+
+.title-logo {
+  font-family: var(--comic);
+  font-style: italic;
+  font-size: 28px;
+  line-height: 0.96;
+  letter-spacing: 0.03em;
+  color: var(--cream);
+  text-shadow: 4px 4px 0 var(--ink);
+}
+
+.title-logo span {
+  color: var(--lime);
+}
+
+.title-hint {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: rgba(255, 249, 236, 0.86);
+}
+
+.comic-cta {
+  width: 100%;
+  height: 50px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: var(--coral);
+  color: var(--cream);
+  font-family: var(--comic);
+  font-style: italic;
+  font-size: 22px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 var(--ink);
+  text-shadow: 2px 2px 0 var(--ink);
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+
+.comic-cta.lime {
+  background: var(--lime);
+  color: var(--ink);
+  text-shadow: none;
+}
+
+.comic-cta:active {
+  transform: translate(2px, 2px) scale(0.98);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+/* Mobile Portrait Action Controls */
+.controls-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 18;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 14px calc(env(safe-area-inset-bottom, 0px) + 16px);
+  pointer-events: none;
+}
+
+.steer-pad {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  pointer-events: auto;
+}
+
+.pad-btn {
+  width: 52px;
+  height: 50px;
+  border-radius: 11px;
+  border: 3px solid var(--ink);
+  background: radial-gradient(circle at 2px 2px, rgba(18, 11, 31, 0.14) 1px, transparent 1.2px) 0 0 / 7px 7px, rgba(255, 249, 236, 0.95);
+  color: var(--ink);
+  font-family: var(--comic);
+  font-size: 20px;
+  display: grid;
+  place-items: center;
+  transform: skewX(-8deg);
+  box-shadow: 4px 4px 0 var(--ink);
+  cursor: pointer;
+  transition: transform 0.08s ease, background 0.12s ease;
+}
+
+.pad-btn.slide-btn {
+  width: 62px;
+  font-size: 13.5px;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  background: radial-gradient(circle at 2px 2px, rgba(18, 11, 31, 0.18) 1px, transparent 1.2px) 0 0 / 7px 7px, var(--cyan);
+}
+
+.pad-btn:active {
+  transform: skewX(-8deg) translate(2px, 2px) scale(0.93);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+/* Iconic Context-Aware Comic Starburst Action Button (VAULT! / HOOK! / FLIP! / SMASH!) */
+.starburst-btn {
+  pointer-events: auto;
+  width: 92px;
+  height: 92px;
+  border: none;
+  background: var(--coral);
+  color: var(--cream);
+  font-family: var(--comic);
+  font-style: italic;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  clip-path: polygon(
+    50% 0%, 62% 16%, 84% 7%, 81% 29%, 100% 39%,
+    84% 55%, 94% 78%, 70% 78%, 60% 100%, 44% 83%,
+    20% 93%, 22% 69%, 0% 59%, 16% 43%, 6% 20%, 30% 21%
+  );
+  filter: drop-shadow(3px 3px 0 var(--ink)) drop-shadow(-2px -2px 0 var(--ink));
+  text-shadow: 2px 2px 0 var(--ink);
+  transition: transform 0.1s ease, background 0.16s ease;
+}
+
+.starburst-btn.mode-hook {
+  background: var(--lime);
+  color: var(--ink);
+  text-shadow: none;
+  transform: scale(1.10);
+}
+
+.starburst-btn.mode-smash {
+  background: var(--gold);
+  color: var(--ink);
+  text-shadow: none;
+  transform: scale(1.10);
+}
+
+.starburst-btn:active {
+  transform: scale(0.92);
+}
+
+/* Comic Finale / Wipeout Scorecard */
+.result-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 25;
+  display: flex;
+  justify-content: center;
+  padding: 0 14px calc(env(safe-area-inset-bottom, 0px) + 16px);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.34s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.result-panel.open {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.result-card {
+  width: 100%;
+  max-width: 368px;
+  background: rgba(22, 12, 46, 0.94);
+  border: 3px solid var(--cream);
+  border-radius: 16px;
+  padding: 14px 15px 13px;
+  box-shadow: 6px 6px 0 var(--ink), 0 18px 42px rgba(8, 3, 20, 0.58);
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.result-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.res-titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.res-kicker {
+  font-family: var(--comic);
+  font-style: italic;
+  font-size: 11.5px;
+  letter-spacing: 0.10em;
+  color: var(--cyan);
+}
+
+.res-title {
+  font-family: var(--comic);
+  font-style: italic;
+  font-size: 21px;
+  line-height: 1.05;
+  color: var(--lime);
+  text-shadow: 3px 3px 0 var(--ink);
+  white-space: nowrap;
+}
+
+.res-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.r-stat {
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(255, 249, 236, 0.25);
+  border-radius: 9px;
+  padding: 6px 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.r-stat span {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: rgba(255, 249, 236, 0.72);
+}
+
+.r-stat strong {
+  font-family: var(--comic);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--gold);
+}
+
+/* Compact 360x640 Portrait Refinement */
+@media (max-height: 670px) {
+  .spark-bar .seg { width: 14px; height: 9px; }
+  .comic-score { font-size: 20px; }
+  .comic-clock { font-size: 16px; padding: 3px 7px; }
+  .rank-star { width: 34px; height: 34px; font-size: 17px; }
+  .dj-banner { top: calc(env(safe-area-inset-top, 0px) + 64px); }
+  .dj-line { font-size: 13.5px; }
+  .title-logo { font-size: 27px; }
+  .comic-cta { height: 44px; font-size: 19px; }
+  .pad-btn { width: 46px; height: 46px; font-size: 18px; }
+  .pad-btn.slide-btn { width: 52px; font-size: 11.5px; }
+  .starburst-btn { width: 80px; height: 80px; font-size: 16px; }
+  .res-title { font-size: 18.5px; }
+}
